@@ -1,0 +1,110 @@
+<Window x:Class="QuietReader.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuietReader"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Width="800" Height="40"
+        Left="300" Top="0"
+        ResizeMode="CanMinimize"
+        MinWidth="200" MinHeight="30"
+        AllowDrop="True"
+        SourceInitialized="Window_SourceInitialized"
+        Closing="Window_Closing"
+        DragOver="Window_DragOver"
+        DragLeave="Window_DragLeave"
+        Drop="Window_Drop">
+    <!-- 拖动和图标点击都由 MainGrid 的 MouseLeftButtonDown 统一判定（按坐标分区），
+         不依赖子元素的命中测试，也不做鼠标捕获——见 MainWindow.TryGetChromeAction -->
+    <Window.Resources>
+        <!-- 图标条的视觉：平时只有淡淡的字符，鼠标进来时整块方片亮起来。
+             这不只是好看——它把"可点的范围"直接画出来了，省得用户去猜 -->
+        <Style x:Key="ChromeHit" TargetType="Border">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <!-- 用半透明的蓝灰而不是纯黑：浅色文档和深色照片上都看得出来，
+                         同时它把可点范围直接画出来了 -->
+                    <Setter Property="Background" Value="#3AA8B8C8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ChromeIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.55"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}"
+                             Value="True">
+                    <Setter Property="Opacity" Value="1"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+    <Grid x:Name="MainGrid"
+          MouseLeftButtonDown="Grid_MouseLeftButtonDown"
+          MouseWheel="Grid_MouseWheel">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ClipToBounds：这一行如果比预算宽度还宽（个别字体宽度不等于 1em），
+             宁可右边切掉一点，也不要画到进度文字和图标底下去 -->
+        <TextBlock x:Name="ContentText"
+                   Grid.Column="0"
+                   VerticalAlignment="Top"
+                   Padding="10,6"
+                   TextWrapping="NoWrap"
+                   TextTrimming="None"
+                   ClipToBounds="True"/>
+
+        <TextBlock x:Name="ProgressText"
+                   Grid.Column="1"
+                   VerticalAlignment="Center"
+                   Opacity="0.5"
+                   Margin="0,0,2,0"
+                   FontSize="12"/>
+
+        <!-- 三个图标所在的条带：悬停时整块方片会亮一下（见 Window.Resources 里的 ChromeHit），
+             真正的点击判定在 Grid_MouseLeftButtonDown 里按 x 坐标分区，所以整个方块都能点 -->
+        <Border x:Name="ChapterButton" Grid.Column="2" Style="{StaticResource ChromeHit}" ToolTip="目录">
+            <TextBlock x:Name="ChapterIcon" Text="&#xE14C;" Style="{StaticResource ChromeIcon}"/>
+        </Border>
+        <Border x:Name="SearchButton" Grid.Column="3" Style="{StaticResource ChromeHit}" ToolTip="查找">
+            <TextBlock x:Name="SearchIcon" Text="&#xE11A;" Style="{StaticResource ChromeIcon}"/>
+        </Border>
+        <Border x:Name="CloseButton" Grid.Column="4" Style="{StaticResource ChromeHit}" ToolTip="隐藏">
+            <TextBlock x:Name="CloseIcon" Text="&#xE106;" Style="{StaticResource ChromeIcon}"/>
+        </Border>
+
+        <!-- 最近阅读、编码切换都在打开菜单时动态生成，见 MainMenu_Opened -->
+        <Grid.ContextMenu>
+            <ContextMenu x:Name="MainMenu" Opened="MainMenu_Opened">
+                <MenuItem Header="打开文件..." Click="OpenFile_Click"/>
+                <MenuItem x:Name="RecentMenu" Header="最近阅读"/>
+                <MenuItem x:Name="EncodingMenu" Header="换个编码重新打开"/>
+                <Separator/>
+                <MenuItem x:Name="PrevItem" Header="上一页" Click="PrevPage_Click"/>
+                <MenuItem x:Name="NextItem" Header="下一页" Click="NextPage_Click"/>
+                <Separator/>
+                <MenuItem Header="目录" Click="ChapterBtn_Click"/>
+                <MenuItem Header="查找" Click="SearchBtn_Click"/>
+                <MenuItem Header="设置" Click="Settings_Click"/>
+                <Separator/>
+                <MenuItem x:Name="HideItem" Header="隐藏" Click="CloseBtn_Click"/>
+                <MenuItem Header="退出" Click="Exit_Click"/>
+            </ContextMenu>
+        </Grid.ContextMenu>
+    </Grid>
+</Window>

@@ -1,0 +1,22 @@
+# 构建产物（`build.bat` 会把 exe 打到这里，仓库里只留源码）
+bin/
+obj/
+publish/
+
+# Visual Studio / Rider
+.vs/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# 调试与临时文件
+*.log
+*.bak*
+*.tmp
+*.pdb
+
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store

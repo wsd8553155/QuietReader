@@ -1,0 +1,34 @@
+﻿<Window x:Class="QuietReader.SearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="查找" Width="440" Height="520"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource DialogWindow}">
+    <Grid Margin="14,14,8,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,10" LastChildFill="True">
+            <Button Content="搜索" DockPanel.Dock="Right" Click="Search_Click"
+                    Style="{StaticResource PrimaryButton}" Margin="8,0,0,0"/>
+            <TextBox x:Name="SearchBox" KeyDown="SearchBox_KeyDown"/>
+        </DockPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox x:Name="CaseSensitive" Content="区分大小写" VerticalContentAlignment="Center"/>
+                <TextBlock x:Name="ResultCount" VerticalAlignment="Center" Margin="12,0,0,0"
+                           Foreground="{StaticResource Muted}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="上一个" Click="Prev_Click" Padding="10,4"/>
+                <Button Content="下一个" Click="Next_Click" Padding="10,4" Margin="6,0,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <ListBox x:Name="ResultList" Grid.Row="2" MouseDoubleClick="ResultList_DoubleClick"/>
+    </Grid>
+</Window>
