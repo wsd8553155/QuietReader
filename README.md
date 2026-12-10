@@ -27,9 +27,31 @@
 |:---:|:---:|:---:|
 | ![目录](docs/chapter-list.png) | ![查找](docs/search.png) | ![设置](docs/settings.png) |
 
+## 下载哪个版本？
+
+[Releases](https://github.com/wsd8553155/QuietReader/releases/latest) 里有两个附件，**功能完全一样**，区别只在运行环境有没有打进去：
+
+| | `QuietReader.exe`（轻量版） | `QuietReader-portable.exe`（便携版） |
+|---|---|---|
+| 体积 | 300 KB | 68 MB |
+| 需要 .NET 8 Desktop Runtime | **需要** | 不需要 |
+| 首次启动 | 快 | 慢 1～2 秒（要先解压自带运行时） |
+| 之后启动 | 快 | 快 |
+| 适合 | 自己的电脑、公司统一装了 .NET 的机器 | 拷给别人、放 U 盘、不确定对方装没装 |
+
+**怎么判断该用哪个**：在那台电脑上开命令行敲
+
+```bat
+dotnet --list-runtimes
+```
+
+输出里能看到 `Microsoft.WindowsDesktop.App 8.x` → 轻量版够用；没有，或者连 `dotnet` 都不认识 → 直接拿便携版。
+
+两个版本都只支持 **64 位**的 Windows 10 1607 及以上 / Windows 11。Win7、8、8.1 和 32 位系统都跑不了——这是 .NET 8 自身的系统要求，不是打包没打全。Windows 11 ARM 机器可以靠 x64 模拟运行。
+
 ## 快速上手
 
-1. 从 [Releases](https://github.com/wsd8553155/QuietReader/releases/latest) 下载 `QuietReader.exe`（也可以按下面的「从源码构建」自己打一个），双击运行
+1. 从 [Releases](https://github.com/wsd8553155/QuietReader/releases/latest) 下载上面说的那一版（也可以按「从源码构建」自己打一个），双击运行
 2. 右键浮条 → **打开文件**，或者直接把 `.txt` 拖到条上
 3. `Alt+←` / `Alt+→` 翻页，`Ctrl+Shift+H` 隐藏 / 显示
 4. 右键 → **设置**，调字号、每行字数、行数、透明度、颜色和快捷键；调完点**确定**才会生效，点**取消**会原样退回
@@ -86,7 +108,14 @@
 build.bat
 ```
 
-产物只有一个文件：`publish\QuietReader.exe`（约 300 KB）。脚本用的是单文件发布，并且会顺手删掉 `bin\` 和 `obj\`，所以无论打多少次，仓库里始终只有一个包。
+一次出两个文件（前者快、后者免运行环境）：
+
+| 产物 | 大小 | 说明 |
+|---|---|---|
+| `publish\QuietReader.exe` | ~300 KB | 框架依赖，需要 .NET 8 Desktop Runtime |
+| `publish\QuietReader-portable.exe` | ~68 MB | 自包含单文件，双击即用 |
+
+脚本跑完会顺手删掉 `bin\`、`obj\` 和发布用的中间目录，所以无论打多少次，`publish\` 里始终只有这两个文件。
 
 想改代码边跑边调试：
 
@@ -97,9 +126,7 @@ dotnet run
 
 `dotnet build` 会重新生成 `bin\` / `obj\`，改完记得跑一次 `build.bat` 收回来。
 
-### 这个 exe 是 framework-dependent
-
-单文件、但不是自包含：目标机器要装 .NET 8 **Desktop** Runtime（Windows 上很多软件已经带上了）。想做成拿到哪儿都能跑的绿色版，把 `build.bat` 里的 `--self-contained false` 改成 `true`，体积会变成 150 MB 左右。
+> 便携版是用 `--self-contained true` + 单文件 + 压缩打的，**必须**同时带 `-p:IncludeNativeLibrariesForSelfExtract=true`——WPF 的 `PresentationNative`/`wpfgfx` 是按名字加载的原生 dll，如果一直压在单文件里不解压，第一次建窗口就会 `DllNotFoundException` 直接崩掉。
 
 ## 项目结构
 
@@ -147,7 +174,7 @@ dotnet run
 
 ## 已知限制
 
-- 只有 Windows（WPF + 少量 Win32 调用）
+- 只有 Windows，而且只支持 **64 位的 Windows 10 1607 及以上 / Windows 11**（.NET 8 的系统要求；Win7、8、8.1、32 位系统都不行）
 - 只读纯文本，不支持 epub / mobi / pdf / 富文本排版
 - 整本书一次性读进内存：几百万字没问题，上百 MB 的超大文件启动会明显变慢
 - 没有云同步、没有合成语音朗读、没有夜间模式自动切换（颜色可以手动配）

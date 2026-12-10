@@ -9,13 +9,22 @@ QuietReader is a minimal Windows desktop text reader (WPF, .NET 8) designed for 
 ## Build & Run
 
 ```bash
-build.bat          # 唯一正确的出包方式：打一个单文件 exe 到 publish\，然后删掉 bin\ obj\
+build.bat          # 唯一正确的出包方式：一次出两个单文件 exe 到 publish\，然后删掉 bin\ obj\
 ```
 
-`build.bat` runs `dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none -o publish`
-and then removes `bin\`/`obj\`, so the repo's only build artifact is the single `publish\QuietReader.exe` (~300 KB,
-framework-dependent: needs the .NET 8 Desktop Runtime). Debugging one-off is still fine with `dotnet build` + `dotnet run`,
-but remember it recreates `bin\`/`obj\`; run `build.bat` afterwards to get back to one folder.
+`build.bat` produces **two** artifacts in `publish\` and then removes `bin\`/`obj\`:
+
+| Artifact | Publish flags | Size |
+|---|---|---|
+| `publish\QuietReader.exe` | `--self-contained false -p:PublishSingleFile=true` | ~300 KB, needs .NET 8 Desktop Runtime |
+| `publish\QuietReader-portable.exe` | `--self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true` | ~68 MB, runtime included |
+
+Two traps on the portable build:
+
+- **`IncludeNativeLibrariesForSelfExtract=true` is mandatory.** WPF resolves `PresentationNative_cor3` / `wpfgfx_cor3` by name at window-creation time; if they stay compressed inside the bundle, the process dies immediately with `DllNotFoundException` before it ever writes a log line.
+- **`build.bat` must stay ASCII-only.** The file is written as UTF-8 but cmd reads it as GBK, so Chinese comments silently corrupt the following lines and the build fails with nonsense like `'ariesForSelfExtract' 不是内部或外部命令`.
+
+Debugging one-off is still fine with `dotnet build` + `dotnet run`, but remember it recreates `bin\`/`obj\`; run `build.bat` afterwards to get back to two files.
 
 No test framework is configured.
 

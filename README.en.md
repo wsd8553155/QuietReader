@@ -27,9 +27,31 @@ A one-line, always-on-top Windows reading strip for long Chinese novels and plai
 |:---:|:---:|:---:|
 | ![Chapters](docs/chapter-list.png) | ![Search](docs/search.png) | ![Settings](docs/settings.png) |
 
+## Which download?
+
+There are two assets on [Releases](https://github.com/wsd8553155/QuietReader/releases/latest). They are **the same app**; the only difference is whether the runtime is included:
+
+| | `QuietReader.exe` (lite) | `QuietReader-portable.exe` (portable) |
+|---|---|---|
+| Size | 300 KB | 68 MB |
+| Needs .NET 8 Desktop Runtime | **yes** | no |
+| First launch | fast | 1–2 s slower (unpacks the bundled runtime) |
+| Later launches | fast | fast |
+| Good for | your own PC, machines with .NET installed | handing to someone else, USB stick, unknown target |
+
+**How to decide** — run this on the target machine:
+
+```bat
+dotnet --list-runtimes
+```
+
+If you see `Microsoft.WindowsDesktop.App 8.x`, the lite build is fine. If not (or `dotnet` is not recognised), take the portable one.
+
+Both builds require **64-bit** Windows 10 1607 or newer / Windows 11. Windows 7, 8, 8.1 and 32-bit systems cannot run them — that is a .NET 8 limitation, not a packaging gap. Windows 11 on ARM works through x64 emulation.
+
 ## Quick start
 
-1. Grab `QuietReader.exe` from [Releases](https://github.com/wsd8553155/QuietReader/releases/latest) (or build it yourself, see below) and run it
+1. Download the right build from [Releases](https://github.com/wsd8553155/QuietReader/releases/latest) (or build it yourself) and run it
 2. Right-click the strip → **打开文件** (Open file), or drop a `.txt` onto it
 3. `Alt+←` / `Alt+→` to page, `Ctrl+Shift+H` to hide / show
 4. Right-click → **设置** (Settings) to change font size, characters per line, line count, opacity, colours and hotkeys. **确定** applies, **取消** restores everything.
@@ -86,7 +108,14 @@ Requires Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotn
 build.bat
 ```
 
-The result is a single file: `publish\QuietReader.exe` (~300 KB). The script does a single-file publish and then deletes `bin\` and `obj\`, so the repository always ends up with exactly one build artifact.
+It produces two files in one folder — one small, one runtime-free:
+
+| Artifact | Size | Notes |
+|---|---|---|
+| `publish\QuietReader.exe` | ~300 KB | Framework-dependent, needs the .NET 8 Desktop Runtime |
+| `publish\QuietReader-portable.exe` | ~68 MB | Self-contained single file, runs anywhere |
+
+The script then deletes `bin\`, `obj\` and the intermediate publish folders, so `publish\` always ends up with exactly these two files.
 
 For day-to-day debugging:
 
@@ -97,9 +126,7 @@ dotnet run
 
 `dotnet build` recreates `bin\` / `obj\`; run `build.bat` afterwards to tidy up.
 
-### The exe is framework-dependent
-
-It is a single file, but not self-contained: the target machine needs the .NET 8 **Desktop** Runtime (very common on Windows). For a fully portable build, flip `--self-contained false` to `true` in `build.bat` — the size grows to roughly 150 MB.
+> The portable build uses `--self-contained true` + single file + compression, and it **requires** `-p:IncludeNativeLibrariesForSelfExtract=true`. WPF loads `PresentationNative`/`wpfgfx` by name; if they stay compressed inside the bundle, the first window creation dies with `DllNotFoundException`.
 
 ## Project layout
 
@@ -147,7 +174,7 @@ No — single-instance by design. Switch books from right-click → **最近阅�
 
 ## Known limitations
 
-- Windows only (WPF plus a little Win32 interop)
+- Windows only, and **64-bit Windows 10 1607+ / Windows 11 only** (.NET 8's own OS floor — Windows 7, 8, 8.1 and 32-bit systems cannot run it)
 - Plain text only — no epub / mobi / pdf / rich text
 - The whole file is loaded into memory: fine for a few million characters, noticeably slow for 100 MB+ files
 - No cloud sync, no TTS, no automatic dark mode (colours are manual)
